@@ -1,0 +1,20 @@
+{
+  "name": "neo",
+  "version": "2.0.0",
+  "description": "",
+  "homepage": "https://github.com/Femn0X/Neo#readme",
+  "bugs": {
+    "url": "https://github.com/Femn0X/Neo/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Femn0X/Neo.git"
+  },
+  "license": "ISC",
+  "author": "Femn0X",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
