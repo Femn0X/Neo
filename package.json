@@ -1,20 +1,46 @@
 {
   "name": "neo",
-  "version": "2.0.0",
-  "description": "",
+  "version": "0.2.0",
+  "private": true,
+  "description": "NEO configuration parser, CLI and serialization toolkit.",
   "homepage": "https://github.com/Femn0X/Neo#readme",
-  "bugs": {
-    "url": "https://github.com/Femn0X/Neo/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/Femn0X/Neo.git"
-  },
+  "bugs": { "url": "https://github.com/Femn0X/Neo/issues" },
+  "repository": { "type": "git", "url": "git+https://github.com/Femn0X/Neo.git" },
   "license": "ISC",
   "author": "Femn0X",
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:json": "npm run build && node --test test/json-source.test.mjs",
+    "test:native": "npm run build && node --test test/native.test.mjs",
+    "neo": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "@types/node": "^20.19.0"
+  },
+  "bin": {
+    "neo": "./dist/cli.js"
   }
 }

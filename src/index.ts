@@ -1,0 +1,11 @@
+import { fromJSON, toJSON } from './json.js';
+import { fromTOML, toTOML } from './toml.js';
+import { fromYAML, toYAML } from './yaml.js';
+import { parse, stringify } from './native.js';
+import { parseFile } from './file.js';
+export { fromJSON, toJSON, fromTOML, toTOML, fromYAML, toYAML, parse, stringify, parseFile };
+export type { NeoObject, NeoValue } from './native.js';
+export const fromNEO = parse;
+export const toNEO = stringify;
+export const neo = Object.freeze({ toTOML, toYAML, toJSON, fromTOML, fromYAML, fromJSON, parse, stringify, parseFile, fromNEO, toNEO });
+export default neo;
