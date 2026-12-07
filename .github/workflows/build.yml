@@ -1,31 +1,28 @@
 name: Build
 
 on:
-	push:
-		branches: [main, master]
-	pull_request:
-	workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
-	contents: read
+  contents: read
 
 jobs:
-	build:
-		runs-on: ubuntu-latest
-		steps:
-			- name: Check out repository
-				uses: actions/checkout@v4
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-			- name: Set up .NET
-				uses: actions/setup-dotnet@v4
-				with:
-					dotnet-version: 8.0.x
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-			- name: Restore dependencies
-				run: dotnet restore Neo.sln
+      - name: Install dependencies
+        run: npm install
 
-			- name: Build
-				run: dotnet build Neo.sln --configuration Release --no-restore
-
-			- name: Test
-				run: dotnet test Neo.sln --configuration Release --no-build
+      - name: Build and test
+        run: npm test
