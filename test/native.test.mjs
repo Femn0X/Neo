@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { parse, stringify } from '../dist/native.js';
+import { parseFile } from '../dist/file.js';
+const path = new URL('../examples/conf.neo', import.meta.url);
+const expected = { application: { name: 'NEO', version: 1, active: true, developer: { name: 'Luca', language: 'Rust', experience: ['Linux','Programming','Systems'] }, server: { host: 'localhost', port: 8080, secure: false, allowed_ports: [80,443,8080] }, database: { host: '127.0.0.1', port: 5432, password: null } } };
+test('parse supplied config',()=>assert.deepEqual(parseFile(path),expected));
+test('native round trip',()=>assert.deepEqual(parse(stringify(expected)),expected));
+test('comments, quoted keys, escaping and nested arrays',()=>{ const obj={'weird key':'# not a comment\n"', arr:[{x:true},[1,null],[]],'a-':-0}; assert.deepEqual(parse(stringify(obj)),obj); assert.deepEqual(parse('x->1 # comment\ny=>2,3\nz -> [1,]'),{x:1,y:[2,3],z:[1]}); });
+test('reject malformed, duplicate and excessive nesting',()=>{ for (const s of ['a { x -> 1','a -> maybe','a -> 1 a -> 2','a -> [1 2]','a => 1,','a -> 1e999','a -> "bad\\q"']) assert.throws(()=>parse(s),SyntaxError); assert.throws(()=>parse('a -> ['+'['.repeat(300)+'0'+']'.repeat(301)),SyntaxError); assert.throws(()=>parse('a {\n b -> maybe\n}'),/line 2, column 7/); });
+test('prototype-sensitive keys are own data',()=>{ const obj=parse('__proto__ { polluted -> yes } constructor -> 7'); assert.equal(Object.getPrototypeOf(obj),Object.prototype); assert.equal(Object.prototype.polluted,undefined); assert.deepEqual(obj.__proto__,{polluted:true}); assert.equal(obj.constructor,7); });
+test('stringify rejects unsupported and circular values',()=>{ const obj={};obj.self=obj;for(const x of [obj,{x:undefined},{x:Infinity},{x:new Date()},[]]) assert.throws(()=>stringify(x),TypeError); });
+test('CLI parse and check, stdin and errors',()=>{ const cli=new URL('../dist/cli.js',import.meta.url).pathname; const run=(args,input)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',input}); let r=run(['parse','-'],readFileSync(path,'utf8'));assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),expected);r=run(['check','-'],'x -> yes');assert.equal(r.status,0);assert.match(r.stdout,/Valid NEO/);r=run(['convert','-','--from','json','--to','neo'],'{"x":null}');assert.equal(r.status,0);assert.equal(r.stdout,'x -> nothing\n');r=run(['parse','-'],'x -> nope');assert.equal(r.status,1);assert.match(r.stderr,/line 1/); });

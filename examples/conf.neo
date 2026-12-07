@@ -1,0 +1,32 @@
+# My first NEO configuration
+
+application {
+    name -> "NEO"
+    version -> 1.0
+    active -> yes
+
+    developer {
+        name -> "Luca"
+        language -> "Rust"
+
+        experience -> [
+            "Linux",
+            "Programming",
+            "Systems"
+        ]
+    }
+
+    server {
+        host -> "localhost"
+        port -> 8080
+        secure -> no
+
+        allowed_ports => 80, 443, 8080
+    }
+
+    database {
+        host -> "127.0.0.1"
+        port -> 5432
+        password -> nothing
+    }
+}
